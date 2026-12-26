@@ -1,0 +1,2738 @@
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0001
+
+LINE    .....................................................SOURCE.....................................................
+
+000001  *> **  >>SOURCE FORMAT IS FREE
+000002
+000003  identification division.
+000004
+000005  replace
+000006
+000007      *> Set the Library Version (see the 'Developer Notes' below).
+000008      =="Version.Update.Fix"== by =="A.01.01"==
+000009
+000010      *> Set the name for the EXTERNAL Database Status variable.
+000011      ==:EXTERNAL-DBSTATUS:== by
+000012      ==
+000013      CobolSQLite3-Database-Status
+000014      ==
+000015
+000016      *> Define the EXTERNAL Database Status variable.
+000017      *> Note: The variable name here and above MUST match.
+000018      ==:EXTERNAL-DBSTATUS-DEF:== by
+000019      ==
+000020      01  CobolSQLite3-Database-Status   pic s9(04) comp external.
+000021      ==
+000022      .
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0002
+
+LINE    .....................................................SOURCE.....................................................
+
+000023  >>page "User Guide Header"
+000024
+000025  *><* ========================================
+000026  *>   User Guide Title & Version (see the 'Developer Notes' below).
+000027  *><* CobolSQLite3 User Guide for Version A.01
+000028  *><* ========================================
+000029  *><*
+000030  *><* .. sidebar:: Table of Contents
+000031  *><*
+000032  *><*     .. contents:: :local:
+000033  *><*
+000034  *><* ::
+000035  *><*
+000036  *><*    ____      _           _  ____   ___  _     _ _        _____
+000037  *><*   / ___|___ | |__   ___ | |/ ___| / _ \| |   (_) |_ ___ |___ /
+000038  *><*  | |   / _ \| '_ \ / _ \| |\___ \| | | | |   | | __/ _ \  |_ \
+000039  *><*  | |__| (_) | |_) | (_) | | ___) | |_| | |___| | ||  __/ ___) |
+000040  *><*   \____\___/|_.__/ \___/|_||____/ \__\_\_____|_|\__\___||____/
+000041  *><*
+000042  *><* :Author:   Robert W.Mills
+000043  *><* :Date:     September 2017
+000044  *><* :Rights:   Copyright © 2017-2021, Robert W.Mills.
+000045  *><* :Email:    rwm.cobol@gmail.com
+000046  *><* :Purpose:  An SQLite3 Interface Library for GnuCOBOL
+000047  *><*
+000048
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0003
+
+LINE    .....................................................SOURCE.....................................................
+
+000049  >>page "License"
+000050
+000051  *><* ----------
+000052  *><* 1. License
+000053  *><* ----------
+000054  *><*
+000055  *><* 1.1. CobolSQLite3 Library
+000056  *><* ~~~~~~~~~~~~~~~~~~~~~~~~~
+000057  *><*
+000058  *><*   This program is free software: you can redistribute it and/or modify it
+000059  *><+   under the terms of the GNU General Public License as published by the Free
+000060  *><+   Software Foundation, either version 3 of the License, or (at your option)
+000061  *><+   any later version.
+000062  *><*
+000063  *><*   This program is distributed in the hope that it will be useful, but WITHOUT
+000064  *><+   ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+000065  *><+   FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+000066  *><+   more details.
+000067  *><*
+000068  *><*   You should have received a copy of the GNU General Public License, in the
+000069  *><+   file COPYING, along with this program. If not, see
+000070  *><+   <http://www.gnu.org/licenses/gpl.txt>.
+000071  *><*
+000072  *><* 1.2. CobolSQLite3 User Guide
+000073  *><* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+000074  *><*
+000075  *><*   Permission is granted to copy, distribute and/or modify this document
+000076  *><+   under the terms of the GNU Free Documentation License, Version 1.3
+000077  *><+   or any later version published by the Free Software Foundation;
+000078  *><+   with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+000079  *><*
+000080  *><*   A copy of this license, in the file COPYING, should be included with this
+000081  *><+   software. If not, see <http://www.gnu.org/licenses/fdl.txt>.
+000082  *><*
+000083  *><* 1.3. SQLite3
+000084  *><* ~~~~~~~~~~~~
+000085  *><*
+000086  *><*   *SQLite is in the Public Domain*
+000087  *><*
+000088  *><*   All of the code and documentation in SQLite has been dedicated to the public
+000089  *><+   domain by the authors. All code authors, and representatives of the companies
+000090  *><+   they work for, have signed affidavits dedicating their contributions to the
+000091  *><+   public domain and originals of those signed affidavits are stored in a firesafe
+000092  *><+   at the main offices of Hwaci <https://www.hwaci.com/>. Anyone is free to copy,
+000093  *><+   modify, publish, use, compile, sell, or distribute the original SQLite code,
+000094  *><+   either in source code form or as a compiled binary, for any purpose, commercial
+000095  *><+   or non-commercial, and by any means.
+000096  *><*
+000097  *><*   All of the deliverable code in SQLite has been written from scratch. No code
+000098  *><+   has been taken from other projects or from the open internet. Every line of
+000099  *><+   code can be traced back to its original author, and all of those authors have
+000100  *><+   public domain dedications on file. So the SQLite code base is clean and is
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0004
+
+LINE    .....................................................SOURCE.....................................................
+
+000101  *><+   uncontaminated with licensed code from other projects.
+000102  *><*
+000103
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0005
+
+LINE    .....................................................SOURCE.....................................................
+
+000104  >>page "Description"
+000105
+000106  *><* --------------
+000107  *><* 2. Description
+000108  *><* --------------
+000109  *><*
+000110  *><*   The *CobolSQLite3* Library is an interface to the SQLite3 Database Engine.
+000111  *><*
+000112  *><*   The interface consists of a Dynamic Library (.so file in Linux & .dll in
+000113  *><+   Windows). It containing User Defined Functions that perform the following
+000114  *><+   actions:
+000115  *><*
+000116  *><*   - Open/Create an SQLite Database.
+000117  *><*   - Close an SQLite Database.
+000118  *><*   - Compile an SQL Statement into byte-code.
+000119  *><*   - Bind values to parameters in a compiled SQL Statement.
+000120  *><*   - Execute a compiled SQL Statement.
+000121  *><*   - Release (delete) a compiled SQL Statement.
+000122  *><*   - Reset (re-initialise) a compiled SQL Statement.
+000123  *><*   - Compile, execute and release an SQL Statement.
+000124  *><*   - Retrieve all columns from a SELECTed row.
+000125  *><*   - Request information about the Database (currently a limited function).
+000126  *><*   - Translate a Status Code into human-readable text.
+000127  *><*
+000128  *><* 2.1. Quote from SQLite author
+000129  *><* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+000130  *><*
+000131  *><*   D Richard Hipp, architect and primary author of *SQLite* as well as the
+000132  *><+   Fossil SCM, said:
+000133  *><*
+000134  *><*   "*SQLite* is a C library that implements an embeddable SQL database engine.
+000135  *><+   Programs that link with the *SQLite library* can have SQL database access
+000136  *><+   without running a separate RDBMS process. The distribution comes with a
+000137  *><+   standalone command-line access program (*SQLite*) that can be used to
+000138  *><+   administer a *SQLite database* and which serves as an example of how to use
+000139  *><+   the *SQLite library*.
+000140  *><*
+000141  *><*   *SQLite* is not a client library used to connect to a big database server.
+000142  *><+   *SQLite* is the server. The *SQLite library* reads and writes directly to and
+000143  *><+   from the database files on disk."
+000144  *><*
+000145
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0006
+
+LINE    .....................................................SOURCE.....................................................
+
+000146  >>page "Reusing Compiled Statements"
+000147
+000148  *><* ------------------------------
+000149  *><* 3. Reusing Compiled Statements
+000150  *><* ------------------------------
+000151  *><*
+000152  *><*   It is not useful to evaluate the exact same SQL Statement more than once.
+000153  *><+   More often, you want to execute similar statements. For example, you might
+000154  *><+   want to execute an INSERT statement multiple times with different values. Or
+000155  *><+   you might want to execute the same query multiple times using a different key
+000156  *><+   in the WHERE clause.
+000157  *><*
+000158  *><*   To accommodate this, *CobolSQLite3* allows SQL Statements to contain parameters
+000159  *><+   which are **bound** to values prior to being executed. These values can later
+000160  *><+   be changed and the same compiled SQL Statement can be executed a second time
+000161  *><+   using the new values.
+000162  *><*
+000163  *><*   A question-mark (?) is used as a place-holder for the parameter within the SQL
+000164  *><+   Statement. *CobolSQLite3* allows a parameter wherever a string literal,
+000165  *><+   numeric constant, or NULL is allowed. It may not be used for column or table
+000166  *><+   names. A call to DBINFO Mode 200 will return the expanded SQL Statement.
+000167  *><*
+000168  *><*   A parameter initially has a value of NULL. Prior to calling DBEXECUTE the first
+000169  *><+   time or immediately after a DBRESET, the program can call DBBIND to attach
+000170  *><+   values to the parameters. Each use of DBBIND overrides prior bindings on the
+000171  *><+   same parameter. Note that existing bindings are not cleared by DBRESET.
+000172  *><*
+000173  *><*   There is no arbitrary limit to the number of SQL Statements that can be
+000174  *><+   compiled. A program can call DBCOMPILE multiple times at start-up, to create
+000175  *><+   all of the compiled SQL Statements it will ever need, and then execute them
+000176  *><+   as needed.
+000177  *><*
+000178
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0007
+
+LINE    .....................................................SOURCE.....................................................
+
+000179  >>page "Developer Notes"
+000180
+000181  *> Developer Notes (not included in the User Guide).
+000182  *> -------------------------------------------------
+000183  *>
+000184  *> Prior to release of a new version:
+000185  *>
+000186  *>   - Add an entry to the Modification History (ChangeLog file).
+000187  *>
+000188  *>   - Update these Developer Notes, if required.
+000189  *>
+000190  *>   - Update the Library Version.Update.Fix level.
+000191  *>     (edit the REPLACE statement at the beginning of the source file)
+000192  *>
+000193  *>       *Version* = A letter indicating the VERSION.
+000194  *>                   Increment when a MAJOR (?non-compatible?) change has been made.
+000195  *>       *Update*  = A 2-digit number indicating an UPDATE to the current VERSION.
+000196  *>                   Set to 00 when the VERSION changes.
+000197  *>       *Fix*     = A 2-digit number indicating a FIX to the current UPDATE.
+000198  *>                   Set to 00 when the UPDATE changes.
+000199  *>
+000200  *>   - Update the documentation, if required.
+000201  *>
+000202  *>   - Ammend the User Guide Version (line 27) if the Library Version.Update level changed.
+000203  *>
+000204  *> Database Status Code:
+000205  *>
+000206  *>   An external variable is used within this library to hold the Database Status
+000207  *>   Code as returned by each function. This variable needs to be initialise to ZERO
+000208  *>   at the start of the function. If an error occurs then set it to the required
+000209  *>   value prior to exiting the function.
+000210  *>
+000211  *>   Each function within the Library must have the string :EXTERNAL-DBSTATUS-DEF:
+000212  *>   placed at the start of the Working-Storage Section. This string is replaced at
+000213  *>   compile time with the definition of the External Database Status.
+000214  *>
+000215  *>   Wherever the functions need to set/read the External Database Status then use
+000216  *>   :EXTERNAL-DBSTATUS: inplace of the variables name.
+000217
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0008
+
+LINE    .....................................................SOURCE.....................................................
+
+000218  >>page "Program: CobolSQLite3"
+000219
+000220    program-id.                          CobolSQLite3.
+000221
+000222  environment division.
+000223
+000224    configuration section.
+000225
+000226      source-computer.                   Linux Mint.
+000227      object-computer.                   Linux Mint.
+000228
+000229      repository.
+000230        function all intrinsic.
+000231
+000232  data division.
+000233
+000234    working-storage section.
+000235
+000236      01  runtime-options                pic x(016).
+000237        88  help-message                   values "-h", "--help".
+000238        88  library-version                values "-v", "--version".
+000239        88  repository-module              values "-r", "--repository".
+000240        88  copylibrary                    values "-c", "--copylib".
+000241
+000242      01  sqlite3-library-version        pic x(010).
+000243      01  redefines sqlite3-library-version.
+000244        05  slv-major                    pic 9(001).
+000245        05                               pic x(001).
+000246        05  slv-minor                    pic 9(002).
+000247        05                               pic x(006).
+000248
+000249      01  sqlite3-temporary-pointer      usage pointer.
+000250
+000251  procedure division.
+000252
+000253    CobolSQLite3-mainline.
+000254
+000255      move low-values to runtime-options
+000256      accept runtime-options from argument-value end-accept
+000257
+000258      if runtime-options > low-values then *> Found argument.
+000259
+000260        move lower-case(runtime-options) to runtime-options
+000261
+000262        evaluate true
+000263
+000264          when help-message *> -h or --help
+000265            perform display-help-message
+000266
+000267          when library-version *> -v or --version
+000268            perform display-library-version
+000269
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0009
+
+LINE    .....................................................SOURCE.....................................................
+
+000270          when repository-module *> -r or --repository
+000271            perform generate-repository-module
+000272
+000273          when copylibrary *> -c or --copylib
+000274            perform generate-copylibrary-module
+000275
+000276          when other
+000277            display "Unknown option or multiple options entered." end-display
+000278
+000279        end-evaluate
+000280
+000281      else
+000282        perform display-help-message
+000283      end-if
+000284
+000285      goback
+000286      .
+000287
+000288    display-help-message.
+000289
+000290      display space end-display
+000291      display "cobcrun [path/]CobolSQLite3 [option] [>filename]" end-display
+000292      display space end-display
+000293      display "option:" end-display
+000294      display "  -h, --help          Display this help text." end-display
+000295      display "  -v, --version       Display the Library and SQLite3 Versions." end-display
+000296      display "  -r, --repository    Generate the Repository Copylibrary module." end-display
+000297      display "  -c, --copylib       Generate the Working-Storage Copylibrary module." end-display
+000298      display space end-display
+000299      display "Output from the --repository and --copylib options is written to" end-display
+000300      display "Standard Out. Use >filename to redirect it to a disc file instead." end-display
+000301      display space end-display
+000302      .
+000303
+000304    display-library-version.
+000305
+000306      *> const char *sqlite3_libversion(void);
+000307
+000308      call static "sqlite3_libversion" *> using nothing
+000309                                   returning sqlite3-temporary-pointer
+000310      end-call
+000311
+000312      move content-of(sqlite3-temporary-pointer) to sqlite3-library-version
+000313
+000314      display space end-display
+000315      display "CobolSQLite3/","A.01.01" end-display
+000316      display "SQLite3 Interface Functions for GnuCOBOL" end-display
+000317      display "Copyright (c) Robert W.Mills <rwm.cobol@gmail.com>, 2017-2021" end-display
+000318      display "SQLite3 Library Version ", trim(sqlite3-library-version) end-display
+000319      if slv-minor < 14 then
+000320         display space end-display
+000321         display " ** Please update SQLite3 Library to at least Version 3.14 **" end-display
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0010
+
+LINE    .....................................................SOURCE.....................................................
+
+000322      end-if
+000323      display space end-display
+000324      display "This is free software; see the source for copying conditions. There is NO" end-display
+000325      display "WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE." end-display
+000326      display space end-display
+000327      .
+000328
+000329    generate-repository-module.
+000330
+000331      display " *> CobolSQLite3 Function Definitions.                        " end-display
+000332      display " *>                                                           " end-display
+000333      display " *> DO NOT EDIT THIS MODULE. See User Guide Section 6.2.      " end-display
+000334      display "                                                              " end-display
+000335      display "      Function DBSTATUS                                       " end-display
+000336      display "      Function DBOPEN                                         " end-display
+000337      display "      Function DBCLOSE                                        " end-display
+000338      display "      Function DBCOMPILE                                      " end-display
+000339      display "      Function DBBIND                                         " end-display
+000340      display "      Function DBEXECUTE                                      " end-display
+000341      display "      Function DBRELEASE                                      " end-display
+000342      display "      Function DBRESET                                        " end-display
+000343      display "      Function DBSQL                                          " end-display
+000344      display "      Function DBGET                                          " end-display
+000345      display "      Function DBINFO                                         " end-display
+000346      display "      Function DBERRMSG                                       " end-display
+000347      .
+000348
+000349    generate-copylibrary-module.
+000350
+000351      display " *> CobolSQLite3 Working Storage Definitions.                 " end-display
+000352      display " *>                                                           " end-display
+000353      display " *> DO NOT EDIT THIS MODULE. See User Guide Section 6.2.      " end-display
+000354      display "                                                              " end-display
+000355      display "    01  db-object                      pic x(008).            " end-display
+000356      display "      88  database-is-closed             value NULL.          " end-display
+000357      display "                                                              " end-display
+000358      display "    01  db-status                      pic s9(04) comp.       " end-display
+000359      display "      88  call-successful                value ZERO.          " end-display
+000360      display "      *> -- CobolSQLite3 Function codes ----------------------" end-display
+000361      display "      88  database-already-open          value -1.            " end-display
+000362      display "      88  database-open-failed           value -2.            " end-display
+000363      display "      88  database-not-open              value -3.            " end-display
+000364      display "      88  unreleased-sql-objects-exist   value -4.            " end-display
+000365      display "      88  sql-compile-failed             value -5.            " end-display
+000366      display "      88  database-lock-failed           value -6.            " end-display
+000367      display "      88  sql-object-not-released        value -7.            " end-display
+000368      display "      88  sql-object-not-reset           value -8.            " end-display
+000369      display "      88  invalid-bind-index             value -9.            " end-display
+000370      display "      88  bind-value-to-big              value -10.           " end-display
+000371      display "      88  datatype-unknown-unsupported   value -11.           " end-display
+000372      display "      88  datatype-undefined             value -12.           " end-display
+000373      display "      88  invalid-dbinfo-mode            value -13.           " end-display
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0011
+
+LINE    .....................................................SOURCE.....................................................
+
+000374      display "      88  not-an-sqlite-database         value -14.           " end-display
+000375      display "      88  no-data-returned               value -15.           " end-display
+000376      display "      88  row-buffer-overflow            value -16.           " end-display
+000377      display "      88  dbinfo-buffer-overflow         value -17.           " end-display
+000378      display "      *> -- SQLite3 Library codes ----------------------------" end-display
+000379      display "      88  database-row-available         value 100.           " end-display
+000380      display "      88  sql-statement-finished         value 101.           " end-display
+000381      display "                                                              " end-display
+000382      display "    01  sql-object                     pic x(008).            " end-display
+000383      display "      88  object-released                value NULL.          " end-display
+000384      display "                                                              " end-display
+000385      display "    01  row-delims.                                           " end-display
+000386      display "      05  field-delimiter              pic x(001) value x'1D'." end-display
+000387      display "      05  row-delimiter                pic x(001) value x'1E'." end-display
+000388      display "                                                              " end-display
+000389      display "    01  dbinfo-mode                    pic 9(004) value zeros." end-display
+000390      display "      88  dbinfo-changed-rows            value 100.           " end-display
+000391      display "      88  dbinfo-expand-sql              value 200.           " end-display
+000392      display "                                                              " end-display
+000393      display "    01  dbinfo-buffer                  pic x(2048).           " end-display
+000394      display "        *> 2K should be big enough.                           " end-display
+000395      display "                                                              " end-display
+000396      display "    01  redefines dbinfo-buffer.                              " end-display
+000397      display "      05  dbinfo-rows-changed          pic s9(09) comp.       " end-display
+000398      display "                                                              " end-display
+000399      display "    01  error-message                  pic x(128).            " end-display
+000400      .
+000401
+000402  end program CobolSQLite3.
+000403
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0012
+
+LINE    .....................................................SOURCE.....................................................
+
+000404  >>page "Library Functions"
+000405
+000406  *><* --------------------
+000407  *><* 4. Library Functions
+000408  *><* --------------------
+000409  *><*
+000410  *><* 4.0. Restrictions
+000411  *><* ~~~~~~~~~~~~~~~~~
+000412  *><*
+000413  *><*   *DBCOMPILE* and *DBSQL* will only use the 1st statement passed in the
+000414  *><+    *sql-statement* parameter, any additional statements will be dropped.
+000415  *><*
+000416  *><*   This helps prevent **SQL Injection Attacks** against the Database.
+000417  *><*
+000418
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0013
+
+LINE    .....................................................SOURCE.....................................................
+
+000419  >>page "Function: DBSTATUS"
+000420
+000421  identification division.
+000422
+000423    function-id.                         DBSTATUS.
+000424
+000425  *><* 4.1. DBSTATUS
+000426  *><* ~~~~~~~~~~~~~
+000427  *><*
+000428  *><*   Returns the *Status Code* of the last executed CobolSQLite3 function.
+000429  *><*
+000430  *><* Syntax
+000431  *><* ######
+000432  *><*
+000433  *><*   move DBSTATUS to *status-code*
+000434  *><*
+000435  *><*   if DBSTATUS <> ZERO then ... end-if
+000436  *><*
+000437  *><* Parameters
+000438  *><* ##########
+000439  *><*
+000440  *><*   *status-code* is a size 4 signed binary integer.
+000441  *><*
+000442
+000443  environment division.
+000444
+000445    configuration section.
+000446
+000447      repository.
+000448        function all intrinsic.
+000449
+000450  data division.
+000451
+000452    working-storage section.
+000453
+000454      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000455
+000456    linkage section.
+000457
+000458      01  db-status                      pic s9(04) comp.
+000459
+000460  procedure division returning db-status.
+000461
+000462    dbstatus-mainline.
+000463
+000464      move CobolSQLite3-Database-Status to db-status
+000465
+000466      goback
+000467      .
+000468
+000469  end function DBSTATUS.
+000470
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0014
+
+LINE    .....................................................SOURCE.....................................................
+
+000471  >>page "Function: DBOPEN"
+000472
+000473  identification division.
+000474
+000475    function-id.                         DBOPEN.
+000476
+000477  *><* 4.2. DBOPEN
+000478  *><* ~~~~~~~~~~~
+000479  *><*
+000480  *><*   Opens the specified database and creates a Database Object.
+000481  *><*
+000482  *><* Syntax
+000483  *><* ######
+000484  *><*
+000485  *><*   move DBOPEN(*db-name*) to *db-object*
+000486  *><*
+000487  *><* Parameters
+000488  *><* ##########
+000489  *><*
+000490  *><*   *db-name* is either an alphanumeric variable or quoted string.
+000491  *><+   It holds the name of the Database to be opened.
+000492  *><+   The path to the Database must be specified if it's not in the working directory.
+000493  *><*
+000494  *><*   *db-object* is a size 8 alphanumeric variable.
+000495  *><+   It is used to hold the internal handle to the Database Object.
+000496  *><*
+000497  *><* Notes
+000498  *><* #####
+000499  *><*
+000500  *><*   If the database does not exist then it will be automatically created.
+000501  *><*
+000502  *><*   If *db-name* specifies a file that is not an SQLite3 Database then *DBOPEN*
+000503  *><+   will return an error (use DBSTATUS to return the Status Code).
+000504  *><*
+000505
+000506  environment division.
+000507
+000508    configuration section.
+000509
+000510      repository.
+000511        function all intrinsic.
+000512
+000513  data division.
+000514
+000515    working-storage section.
+000516
+000517      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000518
+000519      01  sqlite3-status                 pic s9(04) comp.
+000520
+000521      01  pic x(001). *> is the file an sqlite3 database?
+000522        88  is-an-sqlite3-database         value "I".
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0015
+
+LINE    .....................................................SOURCE.....................................................
+
+000523        88  not-an-sqlite3-database        value "N".
+000524
+000525      *> CBL_*_FILE parameters
+000526
+000527      01  file-handle                    pic x(004) usage comp-x.
+000528      01  offset                         pic x(008) usage comp-x.
+000529      01  nbytes                         pic x(004) usage comp-x.
+000530      01  read-buffer                    pic x(015).
+000531
+000532    linkage section.
+000533
+000534      01  db-name                        pic x any length.
+000535
+000536      01  db-object.
+000537        05  db-object-ptr                usage pointer.
+000538          88  database-is-closed           value NULL.
+000539
+000540  procedure division using db-name
+000541                 returning db-object.
+000542
+000543    dbopen-mainline.
+000544
+000545      move ZERO to CobolSQLite3-Database-Status sqlite3-status
+000546
+000547      if not database-is-closed then
+000548        move -1 to CobolSQLite3-Database-Status
+000549        goback
+000550      end-if
+000551
+000552      perform check-if-sqlite-database
+000553
+000554      if not-an-sqlite3-database then
+000555        move -14 to CobolSQLite3-Database-Status
+000556        goback
+000557      end-if
+000558
+000559      *> int sqlite3_open(const char *filename, sqlite3 **ppDb);
+000560
+000561      call static "sqlite3_open" using concatenate(trim(db-name), x"00"),
+000562                                       by reference db-object-ptr
+000563                             returning sqlite3-status
+000564      end-call
+000565
+000566      if sqlite3-status <> ZERO then *> database open failed (-2)
+000567        move sqlite3-status to CobolSQLite3-Database-Status
+000568        goback
+000569      end-if
+000570
+000571      goback
+000572      .
+000573
+000574    check-if-sqlite-database.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0016
+
+LINE    .....................................................SOURCE.....................................................
+
+000575
+000576      set not-an-sqlite3-database to TRUE
+000577
+000578      call "CBL_OPEN_FILE" using concatenate(trim(db-name), x"00"),
+000579                                 1, *> access mode = read only
+000580                                 3, *> file lock = allow shared read/write
+000581                                 0, *> device (must be ZERO)
+000582                                 file-handle
+000583      end-call
+000584
+000585      evaluate return-code
+000586
+000587        when ZERO *> file exists
+000588
+000589          move "00000000" to offset
+000590          move 15 to nbytes
+000591
+000592          call "CBL_READ_FILE" using file-handle,
+000593                                     offset,
+000594                                     nbytes, *> number of bytes to be read
+000595                                     0, *> standard read
+000596                                     read-buffer
+000597          end-call
+000598
+000599          if return-code = ZERO then *> read sucessful
+000600
+000601            if trim(read-buffer) = "SQLite format 3" then
+000602              set is-an-sqlite3-database to TRUE
+000603            end-if
+000604
+000605          end-if
+000606
+000607        when 35 *> file does not exist
+000608          set is-an-sqlite3-database to TRUE
+000609
+000610      end-evaluate
+000611
+000612      call "CBL_CLOSE_FILE" using file-handle
+000613      end-call
+000614      .
+000615
+000616  end function DBOPEN.
+000617
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0017
+
+LINE    .....................................................SOURCE.....................................................
+
+000618  >>page "Function: DBCLOSE"
+000619
+000620  identification division.
+000621
+000622    function-id.                         DBCLOSE.
+000623
+000624  *><* 4.3. DBCLOSE
+000625  *><* ~~~~~~~~~~~~
+000626  *><*
+000627  *><*   Closes the specified database and destroys its Database Object.
+000628  *><*
+000629  *><* Syntax
+000630  *><* ######
+000631  *><*
+000632  *><*   if DBCLOSE(*db-object*) <> ZERO then ... end-if
+000633  *><*
+000634  *><* Parameters
+000635  *><* ##########
+000636  *><*
+000637  *><*   *db-object* is a size 8 alphanumeric variable.
+000638  *><+   It is used to hold the internal handle to the Database Object.
+000639  *><*
+000640  *><* Notes
+000641  *><* #####
+000642  *><*
+000643  *><*   If *DBCLOSE* returns a non-zero value then use *DBSTATUS* to obtain the Status Code.
+000644  *><*
+000645
+000646  environment division.
+000647
+000648    configuration section.
+000649
+000650      repository.
+000651        function all intrinsic.
+000652
+000653  data division.
+000654
+000655    working-storage section.
+000656
+000657      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000658
+000659      01  sqlite3-status                 pic s9(04) comp.
+000660
+000661    linkage section.
+000662
+000663      01  db-object.
+000664        05  db-object-ptr                usage pointer.
+000665          88  database-is-closed           value NULL.
+000666
+000667      01  db-status                      pic s9(04) comp.
+000668        88  db-call-ok                      value zero.
+000669        88  db-call-error                   value 1.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0018
+
+LINE    .....................................................SOURCE.....................................................
+
+000670
+000671  procedure division using db-object
+000672                 returning db-status.
+000673
+000674    dbclose-mainline.
+000675
+000676      move ZERO to CobolSQLite3-Database-Status sqlite3-status
+000677      set db-call-ok to TRUE
+000678
+000679      if database-is-closed then
+000680        move -3 to CobolSQLite3-Database-Status
+000681        set db-call-error to TRUE
+000682        goback
+000683      end-if
+000684
+000685      *> int sqlite3_close(sqlite3*);
+000686
+000687      call static "sqlite3_close" using by value db-object-ptr
+000688                              returning sqlite3-status
+000689      end-call
+000690
+000691      evaluate sqlite3-status
+000692
+000693        when ZERO *> database closed
+000694          set database-is-closed to TRUE
+000695
+000696        when 5 *> not all sql objects have been released
+000697          move -4 to CobolSQLite3-Database-Status
+000698          set db-call-error to TRUE
+000699
+000700        when other *> sqlite3 specific error
+000701          move sqlite3-status to CobolSQLite3-Database-Status
+000702          set db-call-error to TRUE
+000703
+000704      end-evaluate
+000705
+000706      goback
+000707      .
+000708
+000709  end function DBCLOSE.
+000710
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0019
+
+LINE    .....................................................SOURCE.....................................................
+
+000711  >>page "Function: DBCOMPILE"
+000712
+000713  identification division.
+000714
+000715    function-id.                         DBCOMPILE.
+000716
+000717  *><* 4.4. DBCOMPILE
+000718  *><* ~~~~~~~~~~~~~~
+000719  *><*
+000720  *><*   Compiles an SQL Statement, into byte-code, and creates an SQL Object for it.
+000721  *><*
+000722  *><* Syntax
+000723  *><* ######
+000724  *><*
+000725  *><*   move DBCOMPILE(*db-object*, *sql-statement*) to *sql-object*
+000726  *><*
+000727  *><* Parameters
+000728  *><* ##########
+000729  *><*
+000730  *><*   *db-object* is a size 8 alphanumeric variable.
+000731  *><+   It is used to hold the internal handle to the Database Object.
+000732  *><*
+000733  *><*   *sql-statement* is either an alphanumeric variable or quoted string.
+000734  *><+   It holds the SQL Statement to be compiled.
+000735  *><*
+000736  *><*   *sql-object* is a size 8 alphanumeric variable.
+000737  *><+   It is used to hold the internal handle to the SQL Object created for a
+000738  *><+   compiled SQL Statement.
+000739  *><*
+000740  *><* Notes
+000741  *><* #####
+000742  *><*
+000743  *><*   Use *DBSTATUS* to obtain the Status Code and check for a non-zero return.
+000744  *><*
+000745
+000746  environment division.
+000747
+000748    configuration section.
+000749
+000750      repository.
+000751        function all intrinsic.
+000752
+000753  data division.
+000754
+000755    working-storage section.
+000756
+000757      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000758
+000759      01  sqlite3-status                 pic s9(04) comp.
+000760
+000761      01  sql-statement-wrk              pic x(4096). *> 4K should be big enough
+000762
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0020
+
+LINE    .....................................................SOURCE.....................................................
+
+000763      01  sql-num-bytes                  pic s9(04) comp.
+000764
+000765    linkage section.
+000766
+000767      01  db-object.
+000768        05  db-object-ptr                usage pointer.
+000769          88  database-is-closed           value NULL.
+000770
+000771      01  sql-statement                  pic x any length.
+000772
+000773      01  sql-object.
+000774        05  sql-object-ptr               usage pointer.
+000775          88  object-released              value NULL.
+000776
+000777  procedure division using db-object, sql-statement
+000778                 returning sql-object.
+000779
+000780    dbcompile-mainline.
+000781
+000782      move ZERO to CobolSQLite3-Database-Status sqlite3-status
+000783
+000784      if database-is-closed then
+000785        move -3 to CobolSQLite3-Database-Status
+000786        goback
+000787      end-if
+000788
+000789      move trim(sql-statement) to sql-statement-wrk
+000790      move length(trim(sql-statement-wrk, trailing)) to sql-num-bytes
+000791
+000792      add 1 to sql-num-bytes end-add
+000793
+000794      *> int sqlite3_prepare_v2(sqlite3 *db, const char *zSql, int nByte, sqlite3_stmt **ppStmt, const char **pzTa
+000794+ il);
+000795
+000796      call static "sqlite3_prepare_v2" using by value db-object-ptr,
+000797                                             by content concatenate(trim(sql-statement-wrk), x"00"),
+000798                                             by value sql-num-bytes,
+000799                                             by reference sql-object-ptr,
+000800                                             NULL
+000801                                   returning sqlite3-status
+000802      end-call
+000803
+000804      if sqlite3-status <> ZERO then *> compile failed
+000805        *> move -5 to CobolSQLite3-Database-Status
+000806        move sqlite3-status to CobolSQLite3-Database-Status
+000807      end-if
+000808
+000809      goback
+000810      .
+000811
+000812  end function DBCOMPILE.
+000813
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0021
+
+LINE    .....................................................SOURCE.....................................................
+
+000814  >>page "Function: DBBIND"
+000815
+000816  identification division.
+000817
+000818    function-id.                         DBBIND.
+000819
+000820  *><* 4.5. DBBIND
+000821  *><* ~~~~~~~~~~~~
+000822  *><*
+000823  *><*   Binds a value to a compiled SQL statement parameter.
+000824  *><*
+000825  *><* Syntax
+000826  *><* ######
+000827  *><*
+000828  *><*   if DBBIND(*sql-object*, *param-idx*, *param-value*) <> ZERO then ... end-if
+000829  *><*
+000830  *><* Parameters
+000831  *><* ##########
+000832  *><*
+000833  *><*   *sql-object* is a size 8 alphanumeric variable.
+000834  *><+   It is used to hold the internal handle to the SQL Object created for a
+000835  *><+   compiled SQL Statement.
+000836  *><*
+000837  *><*   *param-idx* is either an alphanumeric variable or an unquoted string.
+000838  *><+   It indicates which parameter, in the compiled SQL statement, is to be *bound*.
+000839  *><*
+000840  *><*   *param-value* is either an alphanumeric variable, or a quoted string.
+000841  *><+   It holds the value to be *bound* to the parameter pointed to by *param-idx*.
+000842  *><*
+000843  *><* Notes
+000844  *><* #####
+000845  *><*
+000846  *><*   The leftmost SQL Statement parameter has an index of 1.
+000847  *><*
+000848  *><*   See Section *3. Reusing Compiled Statements* for more details.
+000849  *><*
+000850
+000851  environment division.
+000852
+000853    configuration section.
+000854
+000855      repository.
+000856        function all intrinsic.
+000857
+000858  data division.
+000859
+000860    working-storage section.
+000861
+000862      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000863
+000864      01  sqlite3-status                 pic s9(04) comp.
+000865
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0022
+
+LINE    .....................................................SOURCE.....................................................
+
+000866      01  param-idx-wrk                  pic 9(002). *> s9(04) comp.
+000867
+000868      01  param-value-wrk                pic x(4096). *> 4K should be big enough
+000869
+000870      01  sql-num-bytes                  pic 9(004). *> s9(04) comp.
+000871
+000872    linkage section.
+000873
+000874      01  sql-object.
+000875        05  sql-object-ptr               usage pointer.
+000876          88  object-released              value NULL.
+000877
+000878      01  param-idx                      pic x any length.
+000879
+000880      01  param-value                    pic x any length.
+000881
+000882      01  db-status                      pic s9(04) comp.
+000883
+000884  procedure division using sql-object, param-idx, param-value
+000885                 returning db-status.
+000886
+000887    dbbind-mainline.
+000888
+000889      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+000890
+000891      *>compute param-idx-wrk = numval(trim(param-idx)) end-compute
+000892      move numval(trim(param-idx)) to param-idx-wrk
+000893      move trim(param-value) to param-value-wrk
+000894      move length(trim(param-value-wrk, trailing)) to sql-num-bytes
+000895
+000896      *> int sqlite3_bind_text(sqlite3_stmt*, int, const char*, int, void(*)(void*));
+000897
+000898      call static "sqlite3_bind_text" using by value sql-object-ptr,
+000899                                            by value param-idx-wrk,
+000900                                            by reference concatenate(trim(param-value-wrk), x"00"),
+000901                                            by value sql-num-bytes,
+000902                                            by value 0 *> SQLITE_STATIC
+000903                                  returning sqlite3-status
+000904      end-call
+000905
+000906      evaluate sqlite3-status
+000907
+000908        when 18 *> parameter value to big
+000909          move -10 to CobolSQLite3-Database-Status db-status
+000910
+000911        when 25 *> parameter index is out of range
+000912          move -9 to CobolSQLite3-Database-Status db-status
+000913
+000914        when other *> sqlite3 specific error
+000915          move sqlite3-status to CobolSQLite3-Database-Status db-status
+000916
+000917      end-evaluate
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0023
+
+LINE    .....................................................SOURCE.....................................................
+
+000918
+000919      goback
+000920      .
+000921
+000922  end function DBBIND.
+000923
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0024
+
+LINE    .....................................................SOURCE.....................................................
+
+000924  >>page "Function: DBEXECUTE"
+000925
+000926  identification division.
+000927
+000928    function-id.                         DBEXECUTE.
+000929
+000930  *><* 4.6. DBEXECUTE
+000931  *><* ~~~~~~~~~~~~~~
+000932  *><*
+000933  *><*   Executes an SQL Object (a compiled SQL Statement).
+000934  *><*
+000935  *><* Syntax
+000936  *><* ######
+000937  *><*
+000938  *><*   if DBEXECUTE(*sql-object*) <> ZERO then ... end-if
+000939  *><*
+000940  *><* Parameters
+000941  *><* ##########
+000942  *><*
+000943  *><*   *sql-object* is a size 8 alphanumeric variable.
+000944  *><+   It is used to hold the internal handle to the SQL Object created for a
+000945  *><+   compiled SQL Statement.
+000946  *><*
+000947
+000948  environment division.
+000949
+000950    configuration section.
+000951
+000952      repository.
+000953        function all intrinsic.
+000954
+000955  data division.
+000956
+000957    working-storage section.
+000958
+000959      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+000960
+000961      01  sqlite3-status                 pic s9(04) comp.
+000962
+000963    linkage section.
+000964
+000965      01  sql-object.
+000966        05  sql-object-ptr               usage pointer.
+000967          88  object-released              value NULL.
+000968
+000969      01  db-status                      pic s9(04) comp.
+000970
+000971  procedure division using sql-object
+000972                 returning db-status.
+000973
+000974    dbexecute-mainline.
+000975
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0025
+
+LINE    .....................................................SOURCE.....................................................
+
+000976      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+000977
+000978      *> int sqlite3_step(sqlite3_stmt*);
+000979
+000980      call static "sqlite3_step" using by value sql-object-ptr
+000981                             returning sqlite3-status
+000982      end-call
+000983
+000984      evaluate sqlite3-status
+000985
+000986        when 5 *> unable to obtain database locks
+000987          move -6 to CobolSQLite3-Database-Status db-status
+000988
+000989        when other *> sqlite3 specific error
+000990          move sqlite3-status to CobolSQLite3-Database-Status db-status
+000991
+000992      end-evaluate
+000993
+000994      goback
+000995      .
+000996
+000997  end function DBEXECUTE.
+000998
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0026
+
+LINE    .....................................................SOURCE.....................................................
+
+000999  >>page "Function: DBRELEASE"
+001000
+001001  identification division.
+001002
+001003    function-id.                         DBRELEASE.
+001004
+001005  *><* 4.7. DBRELEASE
+001006  *><* ~~~~~~~~~~~~~~
+001007  *><*
+001008  *><*   Releases (deletes) an SQL Object (a compiled SQL Statement).
+001009  *><*
+001010  *><* Syntax
+001011  *><* ######
+001012  *><*
+001013  *><*   if DBRELEASE(*sql-object*) <> ZERO then ... end-if
+001014  *><*
+001015  *><* Parameters
+001016  *><* ##########
+001017  *><*
+001018  *><*   *sql-object* is a size 8 alphanumeric variable.
+001019  *><+   It is used to hold the internal handle to the SQL Object created for a
+001020  *><+   compiled SQL Statement.
+001021  *><*
+001022  *><* Notes
+001023  *><* #####
+001024  *><*
+001025  *><*   This function MUST be executed against all SQL Objects before the database
+001026  *><+   is closed as failure to do so result's in *memory leaks*.
+001027  *><*
+001028
+001029  environment division.
+001030
+001031    configuration section.
+001032
+001033      repository.
+001034        function all intrinsic.
+001035
+001036  data division.
+001037
+001038    working-storage section.
+001039
+001040      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001041
+001042      01  sqlite3-status                 pic s9(04) comp.
+001043
+001044    linkage section.
+001045
+001046      01  sql-object.
+001047        05  sql-object-ptr               usage pointer.
+001048          88  object-released              value NULL.
+001049
+001050      01  db-status                      pic s9(04) comp.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0027
+
+LINE    .....................................................SOURCE.....................................................
+
+001051
+001052  procedure division using sql-object
+001053                 returning db-status.
+001054
+001055    dbrelease-mainline.
+001056
+001057      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+001058
+001059      *> int sqlite3_finalize(sqlite3_stmt *pStmt);
+001060
+001061      call static "sqlite3_finalize" using by value sql-object-ptr
+001062                                 returning sqlite3-status
+001063      end-call
+001064
+001065      evaluate sqlite3-status
+001066
+001067        when ZERO *> object released
+001068          set object-released to TRUE
+001069
+001070        when other *> sqlite3 object not released
+001071          *> move -7 to CobolSQLite3-Database-Status db-status
+001072          move sqlite3-status to CobolSQLite3-Database-Status db-status
+001073
+001074      end-evaluate
+001075
+001076      goback
+001077      .
+001078
+001079  end function DBRELEASE.
+001080
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0028
+
+LINE    .....................................................SOURCE.....................................................
+
+001081  >>page "Function: DBRESET"
+001082
+001083  identification division.
+001084
+001085    function-id.                         DBRESET.
+001086
+001087  *><* 4.8. DBRESET
+001088  *><* ~~~~~~~~~~~~
+001089  *><*
+001090  *><*   Resets the SQL Object back to initial state so it can be re-executed.
+001091  *><*
+001092  *><* Syntax
+001093  *><* ######
+001094  *><*
+001095  *><*   if DBRESET(*sql-object*) <> ZERO then ... end-if
+001096  *><*
+001097  *><* Parameters
+001098  *><* ##########
+001099  *><*
+001100  *><*   *sql-object* is a size 8 alphanumeric variable.
+001101  *><+   It is used to hold the internal handle to the SQL Object created for a
+001102  *><+   compiled SQL Statement.
+001103  *><*
+001104  *><* Notes
+001105  *><* #####
+001106  *><*
+001107  *><*   If the SQL Object contains any *bound* parameter values, they will **not**
+001108  *><+   be cleared.
+001109  *><*
+001110
+001111  environment division.
+001112
+001113    configuration section.
+001114
+001115      repository.
+001116        function all intrinsic.
+001117
+001118  data division.
+001119
+001120    working-storage section.
+001121
+001122      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001123
+001124      01  sqlite3-status                 pic s9(04) comp.
+001125
+001126    linkage section.
+001127
+001128      01  sql-object.
+001129        05  sql-object-ptr               usage pointer.
+001130          88  object-released              value NULL.
+001131
+001132      01  db-status                      pic s9(04) comp.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0029
+
+LINE    .....................................................SOURCE.....................................................
+
+001133
+001134  procedure division using sql-object
+001135                 returning db-status.
+001136
+001137    dbreset-mainline.
+001138
+001139      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+001140
+001141      *> int sqlite3_reset(sqlite3_stmt *pStmt);
+001142
+001143      call static "sqlite3_reset" using by value sql-object-ptr
+001144                              returning sqlite3-status
+001145      end-call
+001146
+001147      if sqlite3-status <> ZERO then *> object not reset
+001148        *> move -8 to CobolSQLite3-Database-Status db-status
+001149        move sqlite3-status to CobolSQLite3-Database-Status db-status
+001150      end-if
+001151
+001152      goback
+001153      .
+001154
+001155  end function DBRESET.
+001156
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0030
+
+LINE    .....................................................SOURCE.....................................................
+
+001157  >>page "Function: DBSQL"
+001158
+001159  identification division.
+001160
+001161    function-id.                         DBSQL.
+001162
+001163  *><* 4.9. DBSQL
+001164  *><* ~~~~~~~~~~
+001165  *><*
+001166  *><*   Executes an SQL Statement against the Database Object.
+001167  *><*
+001168  *><* Syntax
+001169  *><* ######
+001170  *><*
+001171  *><*   if DBSQL(*db-object*, *sql-statement*) <> ZERO then ... end-if
+001172  *><*
+001173  *><* Parameters
+001174  *><* ##########
+001175  *><*
+001176  *><*   *db-object* is a size 8 alphanumeric variable.
+001177  *><+   It is used to hold the internal handle to the Database Object.
+001178  *><*
+001179  *><*   *sql-statement* is either an alphanumeric variable or quoted string.
+001180  *><+   It holds the SQL Statement to be executed.
+001181  *><*
+001182  *><* Notes
+001183  *><* #####
+001184  *><*
+001185  *><*   This function combines the *DBCOMPILE*, *DBEXECUTE* and *DBRELEASE*
+001186  *><+   functionality.
+001187  *><*
+001188
+001189  environment division.
+001190
+001191    configuration section.
+001192
+001193      repository.
+001194        function all intrinsic.
+001195
+001196  data division.
+001197
+001198    working-storage section.
+001199
+001200      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001201
+001202      01  sqlite3-status                 pic s9(04) comp.
+001203
+001204      01  sql-object.
+001205        05  sql-object-ptr               usage pointer.
+001206          88  object-released              value NULL.
+001207
+001208      01  sql-statement-wrk              pic x(4096). *> 4K should be big enough
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0031
+
+LINE    .....................................................SOURCE.....................................................
+
+001209
+001210      01  sql-num-bytes                  pic s9(04) comp.
+001211
+001212    linkage section.
+001213
+001214      01  db-object.
+001215        05  db-object-ptr                usage pointer.
+001216          88  database-is-closed           value NULL.
+001217
+001218      01  sql-statement                  pic x any length.
+001219
+001220      01  db-status                      pic s9(04) comp.
+001221
+001222  procedure division using db-object, sql-statement
+001223                 returning db-status.
+001224
+001225    dbsql-mainline.
+001226
+001227      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+001228
+001229      if database-is-closed then
+001230        move -3 to CobolSQLite3-Database-Status db-status
+001231        goback
+001232      end-if
+001233
+001234      move trim(sql-statement) to sql-statement-wrk
+001235      move length(trim(sql-statement-wrk, trailing)) to sql-num-bytes
+001236
+001237      add 1 to sql-num-bytes end-add
+001238
+001239      *> int sqlite3_prepare_v2(sqlite3 *db, const char *zSql, int nByte, sqlite3_stmt **ppStmt, const char **pzTa
+001239+ il);
+001240
+001241      call static "sqlite3_prepare_v2" using by value db-object-ptr,
+001242                                             by content concatenate(sql-statement-wrk, x"00"),
+001243                                             by value sql-num-bytes,
+001244                                             by reference sql-object-ptr,
+001245                                             NULL
+001246                                   returning sqlite3-status
+001247      end-call
+001248
+001249      if sqlite3-status <> ZERO then *> compile failed
+001250        *> move -5 to CobolSQLite3-Database-Status db-status
+001251        move sqlite3-status to CobolSQLite3-Database-Status db-status
+001252        goback
+001253      end-if
+001254
+001255      *> int sqlite3_step(sqlite3_stmt*);
+001256
+001257      call static "sqlite3_step" using by value sql-object-ptr
+001258                             returning sqlite3-status
+001259      end-call
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0032
+
+LINE    .....................................................SOURCE.....................................................
+
+001260
+001261      evaluate true
+001262
+001263        when sqlite3-status = 5 *> unable to obtain database locks
+001264          move -6 to CobolSQLite3-Database-Status db-status
+001265          goback
+001266
+001267        when sqlite3-status = 100 *> statement returned data, will be ignored
+001268          move ZERO to CobolSQLite3-Database-Status db-status
+001269
+001270        when sqlite3-status = 101 *> statement has run to completion
+001271          move ZERO to CobolSQLite3-Database-Status db-status
+001272
+001273        when other *> sqlite3 specific error
+001274          move sqlite3-status to CobolSQLite3-Database-Status db-status
+001275          goback
+001276
+001277      end-evaluate
+001278
+001279      *> int sqlite3_finalize(sqlite3_stmt *pStmt);
+001280
+001281      call static "sqlite3_finalize" using by value sql-object-ptr
+001282                                 returning sqlite3-status
+001283      end-call
+001284
+001285      evaluate sqlite3-status
+001286
+001287        when ZERO *> object released
+001288          set object-released to TRUE
+001289
+001290        when other *> sqlite3 object not released
+001291          *> move -7 to CobolSQLite3-Database-Status db-status
+001292          move sqlite3-status to CobolSQLite3-Database-Status db-status
+001293
+001294      end-evaluate
+001295
+001296      goback
+001297      .
+001298
+001299  end function DBSQL.
+001300
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0033
+
+LINE    .....................................................SOURCE.....................................................
+
+001301  >>page "Function: DBGET"
+001302
+001303  identification division.
+001304
+001305    function-id.                         DBGET.
+001306
+001307  *><* 4.10. DBGET
+001308  *><* ~~~~~~~~~~~
+001309  *><*
+001310  *><*   Returns the current result row of an SQL Query (Select).
+001311  *><*
+001312  *><* Syntax
+001313  *><* ######
+001314  *><*
+001315  *><*   if DBGET(*sql-object*, *row-delims*, *row-buffer*) <> ZERO then ... end-if
+001316  *><*
+001317  *><* Parameters
+001318  *><* ##########
+001319  *><*
+001320  *><*   *sql-object* is a size 8 alphanumeric variable.
+001321  *><+   It is used to hold the internal handle to the SQL Object created for a
+001322  *><+   compiled SQL Statement.
+001323  *><*
+001324  *><*   *row-delims* is a size 2 alphanumeric variable.
+001325  *><+   It containing the delimiters to use when loading the *row-buffer*.
+001326  *><*
+001327  *><*   - The 1st character is placed between each column (see Notes below).
+001328  *><*   - The 2nd character is placed after the last column to indicate the end of
+001329  *><+     data in *row-buffer* (see Notes below)
+001330  *><*
+001331  *><*   *row-buffer* is an alphanumeric variable that contains the complete row in
+001332  *><+   delimited format. All numeric column data is converted to display format.
+001333  *><*
+001334  *><* Notes
+001335  *><* #####
+001336  *><*
+001337  *><*   The *row-delims* entry in the Working-Storage Copybook sets default values of
+001338  *><+   HEX 1D (Group Separator) and HEX 1E (Record Separator) for the 1st and 2nd
+001339  *><+   delimiter. These values are the developers choice and you can keep them as-is,
+001340  *><+   modify the *row-delims* entry in the Copybook, or override the values within
+001341  *><+   your program by using one-or-more MOVE commands.
+001342  *><*
+001343  *><*   A modified version of the following **unstring** statement should be used to
+001344  *><+   extract the data for each column from **row-buffer**. You, as the developer
+001345  *><+   using this Library, are in complete control of the picture format/size of the
+001346  *><+   Working-storage field that will be the recipient of the column data. It is
+001347  *><+   suggested that you use the SQLite Command-Line Shell (see Section 5.1) to look
+001348  *><+   at the current data formats/sizes used and code accordingly.
+001349  *><*
+001350  *><*   .. code:: cobolfree
+001351  *><*
+001352  *><*     unstring row-buffer
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0034
+
+LINE    .....................................................SOURCE.....................................................
+
+001353  *><*       delimited by field-delimiter or row-delimiter
+001354  *><*       into
+001355  *><*         ws-column-1
+001356  *><*         ws-column-2
+001357  *><*         ws-column-n
+001358  *><*     end-unstring
+001359  *><*
+001360
+001361  environment division.
+001362
+001363    configuration section.
+001364
+001365      repository.
+001366        function all intrinsic.
+001367
+001368  data division.
+001369
+001370    working-storage section.
+001371
+001372      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001373
+001374      01  sqlite3-status                 pic s9(04) comp.
+001375
+001376      01  sqlite3-datatype               pic s9(04) comp.
+001377
+001378      01  sqlite3-column-count           pic s9(04) comp.
+001379
+001380      01  sqlite3-temporary-pointer      usage pointer.
+001381
+001382      01  column-number                  usage binary-short unsigned.
+001383
+001384      01  row-buffer-idx                 pic 9(018).
+001385
+001386    linkage section.
+001387
+001388      01  sql-object.
+001389        05  sql-object-ptr               usage pointer.
+001390          88  object-released              value NULL.
+001391
+001392      01  delims.
+001393        05  field-delimiter              pic x(001).
+001394        05  row-delimiter                pic x(001).
+001395
+001396      01  row-buffer                     pic x any length.
+001397
+001398      01  db-status                      pic s9(04) comp.
+001399
+001400  procedure division using sql-object, delims, row-buffer
+001401                 returning db-status.
+001402
+001403    dbget-mainline.
+001404
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0035
+
+LINE    .....................................................SOURCE.....................................................
+
+001405      move ZERO to CobolSQLite3-Database-Status sqlite3-status,db-status
+001406
+001407      perform get-column-count
+001408
+001409      if sqlite3-column-count = ZERO then *> no data returned
+001410        move -15 to CobolSQLite3-Database-Status db-status
+001411        goback
+001412      end-if
+001413
+001414      move SPACES to row-buffer
+001415      move 1 to row-buffer-idx
+001416
+001417      perform get-column-data
+001418        varying column-number from ZERO by 1
+001419        until column-number = sqlite3-column-count
+001420
+001421      perform replace-last-field-delimiter
+001422
+001423      goback
+001424      .
+001425
+001426    get-column-count.
+001427
+001428      *> int sqlite3_column_count(sqlite3_stmt *pStmt);
+001429
+001430      call static "sqlite3_column_count" using by value sql-object-ptr
+001431                                     returning sqlite3-column-count
+001432      end-call
+001433      .
+001434
+001435    get-column-data.
+001436
+001437      *> int sqlite3_column_type(sqlite3_stmt*, int);
+001438
+001439      call static "sqlite3_column_type" using by value sql-object-ptr,
+001440                                              by value column-number
+001441                                    returning sqlite3-datatype
+001442      end-call
+001443
+001444      evaluate sqlite3-datatype
+001445
+001446        when ZERO *> undefined as a type conversion occurred
+001447          move -12 to CobolSQLite3-Database-Status
+001448
+001449        when 1 *> 64-bit signed integer (automatic convertion to text)
+001450        when 2 *> 64-bit ieee floating point number (automatic convertion to text)
+001451        when 3 *> string
+001452
+001453          *> const unsigned char *sqlite3_column_text(sqlite3_stmt*, int);
+001454
+001455          call static "sqlite3_column_text" using by value sql-object-ptr,
+001456                                                  by value column-number
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0036
+
+LINE    .....................................................SOURCE.....................................................
+
+001457                                        returning sqlite3-temporary-pointer
+001458          end-call
+001459
+001460          string
+001461            content-of(sqlite3-temporary-pointer) delimited by size,
+001462            field-delimiter delimited by size
+001463            into row-buffer with pointer row-buffer-idx
+001464            on overflow
+001465              move -16 to CobolSQLite3-Database-Status
+001466              goback
+001467          end-string
+001468
+001469        when 4 *> blob
+001470
+001471          *> const void *sqlite3_column_blob(sqlite3_stmt*, int);
+001472
+001473          call static "sqlite3_column_blob" using by value sql-object-ptr,
+001474                                                  by value column-number
+001475                                        returning sqlite3-temporary-pointer
+001476          end-call
+001477
+001478          string
+001479            content-of(sqlite3-temporary-pointer) delimited by size,
+001480            field-delimiter delimited by size
+001481            into row-buffer with pointer row-buffer-idx
+001482            on overflow
+001483              move -16 to CobolSQLite3-Database-Status
+001484              goback
+001485          end-string
+001486
+001487        when 5 *> null
+001488
+001489          string
+001490            field-delimiter delimited by size
+001491            into row-buffer with pointer row-buffer-idx
+001492            on overflow
+001493              move -16 to CobolSQLite3-Database-Status
+001494              goback
+001495          end-string
+001496
+001497        when other *> datatype unknown/unsupported
+001498          move -11 to CobolSQLite3-Database-Status
+001499
+001500      end-evaluate
+001501      .
+001502
+001503    replace-last-field-delimiter.
+001504
+001505      move row-delimiter to row-buffer(row-buffer-idx - 1:1)
+001506      .
+001507
+001508  end function DBGET.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0037
+
+LINE    .....................................................SOURCE.....................................................
+
+001509
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0038
+
+LINE    .....................................................SOURCE.....................................................
+
+001510  >>page "Function: DBINFO"
+001511
+001512  identification division.
+001513
+001514    function-id.                         DBINFO.
+001515
+001516  *><* 4.11. DBINFO
+001517  *><* ~~~~~~~~~~~~
+001518  *><*
+001519  *><*   Returns information about the Database being accessed.
+001520  *><*
+001521  *><* Syntax
+001522  *><* ######
+001523  *><*
+001524  *><*   move DBINFO(*dbinfo-mode*, *db-object*) to *dbinfo-buffer*
+001525  *><*
+001526  *><* Parameters
+001527  *><* ##########
+001528  *><*
+001529  *><*   *dbinfo-mode* is a size 4 unsigned numeric variable.
+001530  *><+   It indicates what information to return (see DBINFO Modes table below).
+001531  *><*
+001532  *><*   *db-object* is a size 8 alphanumeric variable.
+001533  *><+   It is used to hold the internal handle to the Database/SQL Object.
+001534  *><*
+001535  *><*   *dbinfo-buffer* is an alphanumeric variable for returning the requested
+001536  *><+   information. Refer to the mapping for *dbinfo-buffer* in the Working-Storage
+001537  *><+   Copybook (CobolSQLite3-WS.cpy) for further details.
+001538  *><*
+001539  *><* DBINFO Modes
+001540  *><* ############
+001541  *><*
+001542  *><*   +----+----------------------------------------------------------------------+
+001543  *><*   |Mode|Description                                                           |
+001544  *><*   +====+======================================================================+
+001545  *><*   |100 |The number of rows modified, inserted or deleted by the most recently |
+001546  *><*   |    |completed INSERT, UPDATE or DELETE statement against the database.    |
+001547  *><*   |    |Changes caused by triggers, foreign key actions or REPLACE constraint |
+001548  *><*   |    |resolution are not counted.                                           |
+001549  *><*   +----+----------------------------------------------------------------------+
+001550  *><*   |200 |Return a compiled SQL Statement with bind parameters expanded.        |
+001551  *><*   +----+----------------------------------------------------------------------+
+001552  *><*
+001553
+001554  environment division.
+001555
+001556    configuration section.
+001557
+001558      repository.
+001559        function all intrinsic.
+001560
+001561  data division.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0039
+
+LINE    .....................................................SOURCE.....................................................
+
+001562
+001563    working-storage section.
+001564
+001565      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001566
+001567      01  sqlite3-temporary-pointer      usage pointer.
+001568
+001569    linkage section.
+001570
+001571      01  dbinfo-mode                    pic 9(004).
+001572        88  dbinfo-changed-rows            value 100.
+001573        88  dbinfo-expand-sql              value 200.
+001574
+001575      01  db-object.
+001576        05  db-object-ptr                usage pointer.
+001577
+001578      01  dbinfo-buffer                  pic x(2048).
+001579
+001580      01  redefines dbinfo-buffer.
+001581        05  dbinfo-rows-changed          pic s9(09) comp.
+001582
+001583  procedure division using dbinfo-mode, db-object
+001584                 returning dbinfo-buffer.
+001585
+001586    dbinfo-mainline.
+001587
+001588      move ZERO to CobolSQLite3-Database-Status
+001589      move spaces to dbinfo-buffer
+001590
+001591      evaluate true
+001592
+001593        when dbinfo-changed-rows
+001594
+001595          move ZERO to dbinfo-rows-changed
+001596
+001597          *> int sqlite3_changes(sqlite3*);
+001598
+001599          call static "sqlite3_changes" using by value db-object-ptr
+001600                                    returning dbinfo-rows-changed
+001601          end-call
+001602
+001603        when dbinfo-expand-sql
+001604
+001605          *> char *sqlite3_expanded_sql(sqlite3_stmt *pStmt);
+001606
+001607          call static "sqlite3_expanded_sql" using by value db-object-ptr
+001608                                     returning sqlite3-temporary-pointer
+001609          end-call
+001610
+001611          string
+001612            content-of(sqlite3-temporary-pointer) delimited by size
+001613            into dbinfo-buffer
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0040
+
+LINE    .....................................................SOURCE.....................................................
+
+001614            on overflow
+001615              move -17 to CobolSQLite3-Database-Status
+001616              goback
+001617          end-string
+001618
+001619        when other *> invalid dbinfo mode
+001620          move -13 to CobolSQLite3-Database-Status
+001621
+001622      end-evaluate
+001623
+001624      goback
+001625      .
+001626
+001627  end function DBINFO.
+001628
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0041
+
+LINE    .....................................................SOURCE.....................................................
+
+001629  >>page "Function: DBERRMSG"
+001630
+001631  identification division.
+001632
+001633    function-id.                         DBERRMSG.
+001634
+001635  *><* 4.12. DBERRMSG
+001636  *><* ~~~~~~~~~~~~~~
+001637  *><*
+001638  *><*   Returns the error message associated with the last *Status Code* setting.
+001639  *><*
+001640  *><* Syntax
+001641  *><* ######
+001642  *><*
+001643  *><*   move DBERRMSG to *error-message*
+001644  *><*
+001645  *><*   display DBERRMSG
+001646  *><*
+001647  *><* Parameters
+001648  *><* ##########
+001649  *><*
+001650  *><*   *error-message* is a size 256 alphanumeric variable.
+001651  *><+   It will hold the error message text for the last *Status Code*.
+001652  *><*
+001653  *><* Notes
+001654  *><* #####
+001655  *><*
+001656  *><*   The returned *error-message* will have one of following prefixes:
+001657  *><*
+001658  *><*     **DBINF** is not an actual error but for information. *DBINFO 0: Successful
+001659  *><+     completion.* is the only entry with this prefix.
+001660  *><*
+001661  *><*     **DBERR** errors are generated by the *CobolSQLite3* Library.
+001662  *><*
+001663  *><*     **SQLite3ERR** errors are generated by the SQLite3 Library.
+001664  *><*
+001665
+001666  environment division.
+001667
+001668    configuration section.
+001669
+001670      repository.
+001671        function all intrinsic.
+001672
+001673  data division.
+001674
+001675    working-storage section.
+001676
+001677      01 CobolSQLite3-Database-Status pic s9(04) comp external.
+001678
+001679      01  db-status                      pic s9(04) comp.
+001680        88  call-successful                value ZERO.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0042
+
+LINE    .....................................................SOURCE.....................................................
+
+001681        88  database-already-open          value -1.
+001682        88  database-open-failed           value -2.
+001683        88  database-not-open              value -3.
+001684        88  unreleased-sql-objects-exist   value -4.
+001685        88  sql-compile-failed             value -5.
+001686        88  database-lock-failed           value -6.
+001687        88  sql-object-not-released        value -7.
+001688        88  sql-object-not-reset           value -8.
+001689        88  invalid-bind-index             value -9.
+001690        88  bind-value-to-big              value -10.
+001691        88  datatype-unknown-unsupported   value -11.
+001692        88  datatype-undefined             value -12.
+001693        88  invalid-dbinfo-mode            value -13.
+001694        88  not-an-sqlite-database         value -14.
+001695        88  no-data-returned               value -15.
+001696        88  row-buffer-overflow            value -16.
+001697        88  dbinfo-buffer-overflow         value -17.
+001698
+001699      01  display-sqlite3-status         pic Z(5)9(1).
+001700
+001701      01  sqlite3-error-message          pic x(256).
+001702
+001703      01  sqlite3-temporary-pointer      usage pointer.
+001704
+001705    linkage section.
+001706
+001707      01  error-message                  pic x(256).
+001708
+001709  procedure division returning error-message.
+001710
+001711    dberrmsg-mainline.
+001712
+001713      move CobolSQLite3-Database-Status to db-status
+001714
+001715      evaluate true
+001716
+001717        when call-successful
+001718
+001719          move "DBINF 0: Successful completion." to error-message
+001720
+001721        when database-already-open
+001722
+001723          move "DBERR -1: Specified database already open." to error-message
+001724
+001725        when database-open-failed
+001726
+001727          move "DBERR -2: Unable to open specified database." to error-message
+001728
+001729        when database-not-open
+001730
+001731          move "DBERR -3: Specified database not open." to error-message
+001732
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0043
+
+LINE    .....................................................SOURCE.....................................................
+
+001733        when unreleased-sql-objects-exist
+001734
+001735          move "DBERR -4: Unable to close database. Unreleased SQL Objects exist." to error-message
+001736
+001737        when sql-compile-failed
+001738
+001739          move "DBERR -5: Compile of SQL Statement failed." to error-message
+001740
+001741        when database-lock-failed
+001742
+001743          move "DBERR -6: Database locks could not be applied." to error-message
+001744
+001745        when sql-object-not-released
+001746
+001747          move "DBERR -7: Unable to release (delete) SQL Object." to error-message
+001748
+001749        when sql-object-not-reset
+001750
+001751          move "DBERR -8: Unable to reset SQL Object." to error-message
+001752
+001753        when invalid-bind-index
+001754
+001755          move "DBERR -9: Bind parameter index out of range." to error-message
+001756
+001757        when bind-value-to-big
+001758
+001759          move "DBERR -10: Bind parameter value is to big." to error-message
+001760
+001761        when datatype-unknown-unsupported
+001762
+001763          move "DBERR -11: Datatype unknown or unsupported." to error-message
+001764
+001765        when datatype-undefined
+001766
+001767          move "DBERR -12: Datatype of selected column undefined." to error-message
+001768          *> This error is returned if a type conversion occurred.
+001769
+001770        when invalid-dbinfo-mode
+001771
+001772          move "DBERR -13: Specified DBINFO Mode not recognised." to error-message
+001773
+001774        when not-an-sqlite-database
+001775
+001776          move "DBERR -14: Specified file NOT an SQLite3 Database." to error-message
+001777
+001778        when no-data-returned
+001779
+001780          move "DBERR -15: No data has been returned." to error-message
+001781
+001782        when row-buffer-overflow
+001783
+001784          move "DBERR -16: Buffer passed to DBGET not large enough." to error-message
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0044
+
+LINE    .....................................................SOURCE.....................................................
+
+001785
+001786        when dbinfo-buffer-overflow
+001787
+001788          move "DBERR -17: DBINFO buffer overflow (>2K characters)." to error-message
+001789
+001790  *>      when ?
+001791  *>
+001792  *>        move "DBERR -?: ?" to error-message
+001793
+001794        when other *> sqlite3 library error
+001795
+001796          *> const char *sqlite3_errstr(int);
+001797
+001798          call static "sqlite3_errstr" using by value db-status
+001799                                   returning sqlite3-temporary-pointer
+001800          end-call
+001801
+001802          string
+001803            "SQLite3ERR " delimited by size,
+001804            trim(display-sqlite3-status) delimited by size,
+001805            ": " delimited by size,
+001806            content-of(sqlite3-temporary-pointer) delimited by size
+001807            into error-message
+001808          end-string
+001809
+001810      end-evaluate
+001811
+001812      goback
+001813      .
+001814
+001815  end function DBERRMSG.
+001816
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0045
+
+LINE    .....................................................SOURCE.....................................................
+
+001817  >>page "Compilation Instructions"
+001818
+001819  *><* ---------------------------
+001820  *><* 5. Compilation Instructions
+001821  *><* ---------------------------
+001822  *><*
+001823  *><* 5.1. Linux/UNIX
+001824  *><* ~~~~~~~~~~~~~~~
+001825  *><*
+001826  *><*   Compile the *CobolSQLite3* source (CobolSQLite3.cob) by entering the following
+001827  *><+   command within any terminal program:
+001828  *><*
+001829  *><*   ::
+001830  *><*
+001831  *><*     cobc -o CobolSQLite3.so -debug CobolSQLite3.cob -lsqlite3
+001832  *><*
+001833  *><* 5.2. Apple Mac OS X
+001834  *><* ~~~~~~~~~~~~~~~~~~~
+001835  *><*
+001836  *><*   Compile the source file as for Linux/Unix.
+001837  *><*
+001838  *><* 5.3. Windows
+001839  *><* ~~~~~~~~~~~~
+001840  *><*
+001841  *><*   I do not have access to Windows, Windows/Cygwin or Windows/MinGW but I
+001842  *><+   understand that the following commands should work [YMMV].
+001843  *><*
+001844  *><*   Windows/MinGW and Windows/Cygwin (inside the terminal program):
+001845  *><*
+001846  *><*   ::
+001847  *><*
+001848  *><*     Compile the source file as for Linux/Unix.
+001849  *><*
+001850  *><*   Windows/MinGW and Windows/Cygwin (outside the terminal program):
+001851  *><*
+001852  *><*   ::
+001853  *><*
+001854  *><*     cobc -debug -lsqlite3 [drive:][path/to/]CobolSQLite3.cob
+001855  *><*
+001856  *><*   Native Windows:
+001857  *><*
+001858  *><*   ::
+001859  *><*
+001860  *><*     cobc -debug -lsqlite3 [drive:][path\\to\\]CobolSQLite3.cob
+001861  *><*
+001862  *><* 5.4. Hard-copy Listings
+001863  *><* ~~~~~~~~~~~~~~~~~~~~~~~
+001864  *><*
+001865  *><*   If you want a Hard-copy Listing then:
+001866  *><*
+001867  *><*   ::
+001868  *><*
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0046
+
+LINE    .....................................................SOURCE.....................................................
+
+001869  *><*     cobc -F -Xref -T CobolSQLite3.lst CobolSQLite3.cob
+001870  *><*
+001871  *><*   The source listing, including cross-reference, will be written to the file
+001872  *><+   *CobolSQLite3.lst*.
+001873  *><*
+001874
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0047
+
+LINE    .....................................................SOURCE.....................................................
+
+001875  >>page "Installation"
+001876
+001877  *><* ---------------
+001878  *><* 6. Installation
+001879  *><* ---------------
+001880  *><*
+001881  *><* 6.1. Requirements
+001882  *><* ~~~~~~~~~~~~~~~~~
+001883  *><*
+001884  *><*   **GnuCOBOL:** Version 2.2 (or greater) installed and tested fully working.
+001885  *><*
+001886  *><*     See the documentation supplied with *GnuCOBOL*. You **must** have run both
+001887  *><+     the sanity checks created by the test procedures included within the
+001888  *><+     Cobol85 suite as well as the *make check* procedure.
+001889  *><*
+001890  *><*   **SQLite3:** Version 3.14 (or greater).
+001891  *><*
+001892  *><*     As a minimum you need to install the Shared Library (*Libsqlite3-0*) and
+001893  *><+     Development Files (*Libsqlite3-dev*). Available from most Linux Distros,
+001894  *><+     but for Windows you will have to download them from **sqlite.org**.
+001895  *><*
+001896  *><*     **Note:** If updating from a previous version you may need to execute the
+001897  *><+     'ldconfig' command.
+001898  *><*
+001899  *><*     Although you do not need it you will find it an advantage to also install
+001900  *><+     the following:
+001901  *><*
+001902  *><*     - Command-Line Shell (*sqlite3*) is a utility that allows the manual
+001903  *><+       entry and execution of SQL statements against an SQLite database.
+001904  *><+       Documentation is at <https://www.sqlite.org/cli.html>.
+001905  *><*
+001906  *><*     - SQLite Database Analyzer (*sqlite3_analyzer*) reads an SQLite database
+001907  *><+       and outputs a file showing the space used by each table and index and
+001908  *><+       other statistics.
+001909  *><+       Documentation is at <https://www.sqlite.org/sqlanalyze.html>.
+001910  *><*
+001911  *><*     - SQLite Database Diff (*sqldiff*) compares two SQLite database files and
+001912  *><+       outputs the SQL needed to convert one into the other.
+001913  *><+       Documentation is at <https://www.sqlite.org/sqldiff.html>.
+001914  *><*
+001915  *><*     The **SQLite** Download page <https://www.sqlite.org/download.html> contains Source
+001916  *><+     Code files and precompiled binaries for multiple platforms. As of writing,
+001917  *><+     February 2021, version 3.34.1 is available from here.
+001918  *><*
+001919  *><*     See <https://www.sqlite.org/about.html> for information on SQLite.
+001920  *><*
+001921  *><* 6.2. Before First Use
+001922  *><* ~~~~~~~~~~~~~~~~~~~~~
+001923  *><*
+001924  *><*   Before you use the *CobolSQLite3* Library for the first time (and also after
+001925  *><+   a **new** release) you **must** generate the Copybook modules required by
+001926  *><+   the programs using the Library.
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0048
+
+LINE    .....................................................SOURCE.....................................................
+
+001927  *><*
+001928  *><*   Enter the following commands:
+001929  *><*
+001930  *><*   ::
+001931  *><*
+001932  *><*     cobcrun ./CobolSQLite3 --repository > CobolSQLite3-CSR.cpy
+001933  *><*
+001934  *><*     cobcrun ./CobolSQLite3 --copylib > CobolSQLite3-WS.cpy
+001935  *><*
+001936  *><*   The first command generates a copylibrary containing a list of the functions
+001937  *><+   that are available in the CobolSQLite3 Library. This module needs to be
+001938  *><+   included in the REPOSITORY statement within the programs CONFIGURATION SECTION.
+001939  *><*
+001940  *><*   For example,
+001941  *><*
+001942  *><*   .. code:: cobolfree
+001943  *><*
+001944  *><*     configuration section.
+001945  *><*
+001946  *><*       repository.
+001947  *><*         copy "CobolSQLite3-CSR.cpy".
+001948  *><*         function all intrinsic.
+001949  *><*
+001950  *><*   The second command generates a copylibrary containing the Library data
+001951  *><+   definitions. This module needs to be included in the programs WORKING-STORAGE
+001952  *><+   SECTION.
+001953  *><*
+001954  *><*   For example,
+001955  *><*
+001956  *><*   .. code:: cobolfree
+001957  *><*
+001958  *><*     working-storage section.
+001959  *><*
+001960  *><*       copy "CobolSQLite3-WS.cpy".
+001961  *><*
+001962  *><*       *> additional data definitions
+001963  *><*
+001964  *><*   There are two additional commands that you can run:
+001965  *><*
+001966  *><*   ::
+001967  *><*
+001968  *><*     cobcrun ./CobolSQLite3 --version
+001969  *><*
+001970  *><*     cobcrun ./CobolSQLite3 --help
+001971  *><*
+001972  *><*   The first command displays the CobolSQLite3 Library and SQLite3 versions.
+001973  *><*
+001974  *><*   For example,
+001975  *><*
+001976  *><*   ::
+001977  *><*
+001978  *><*     CobolSQLite3/A.01.00
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0049
+
+LINE    .....................................................SOURCE.....................................................
+
+001979  *><*     SQLite3 Interface Functions for GnuCOBOL
+001980  *><*     Copyright (c) Robert W.Mills <rwm.cobol@gmail.com>, 2017-2021
+001981  *><*     SQLite3 Library Version 3.13
+001982  *><*
+001983  *><*      ** Please update SQLite3 Library to at least Version 3.14 **
+001984  *><*
+001985  *><*     This is free software; see the source for copying conditions. There is NO
+001986  *><*     WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+001987  *><*
+001988  *><*   The second command displays some help text.
+001989  *><*
+001990  *><*   For example,
+001991  *><*
+001992  *><*   ::
+001993  *><*
+001994  *><*     cobcrun [path/]CobolSQLite3 [option] [>filename]
+001995  *><*
+001996  *><*     option:
+001997  *><*       -h, --help          Display this help text.
+001998  *><*       -v, --version       Display the Library and SQLite3 Versions.
+001999  *><*       -r, --repository    Generate the Repository Copylibrary module.
+002000  *><*       -c, --copylib       Generate the Working-storage Copylibrary module.
+002001  *><*
+002002  *><*     Output from the --repository and --copylib options is written to
+002003  *><*     Standard Out. Use >filename to redirect it to a disc file instead.
+002004  *><*
+002005  *><* 6.3. Copybook Listings
+002006  *><* ~~~~~~~~~~~~~~~~~~~~~~
+002007  *><*
+002008  *><*   Below are examples of the two Copybook's that are generated by *CobolSQLite3*.
+002009  *><*
+002010  *><*   *CobolSQLite3-CSR.cpy* contains the Library function definitions. It needs to
+002011  *><+    be COPYed into the Repository paragraph within the Configuration Section.
+002012  *><*
+002013  *><*   .. include:: CobolSQLite3-CSR.cpy
+002014  *><*      :code: cobolfree
+002015  *><*
+002016  *><*   *CobolSQLite3-WS.cpy* contains the Library data definitions. It needs to
+002017  *><+    be COPYed into the Working-Storage Section. It is recommended that copy
+002018  *><+    statement is placed at the start of the section.
+002019  *><*
+002020  *><*   .. include:: CobolSQLite3-WS.cpy
+002021  *><*      :code: cobolfree
+002022  *><*
+002023
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0050
+
+LINE    .....................................................SOURCE.....................................................
+
+002024  >>page "Accessing the Library"
+002025
+002026  *><* ------------------------
+002027  *><* 7. Accessing the Library
+002028  *><* ------------------------
+002029  *><*
+002030  *><*   Prior to executing a program that uses the *CobolSQLite3* Library you need
+002031  *><+   to set the **COB_PRE_LOAD** environment variable. This tells the *GnuCOBOL*
+002032  *><+   runtime link resolver what dynamic link modules are included in a run.
+002033  *><*
+002034  *><*   ::
+002035  *><*
+002036  *><*     export COB_PRE_LOAD=CobolSQLite3
+002037  *><*
+002038  *><*   If the Library is not in the current working directory along with the
+002039  *><+   executable, the **COB_LIBRARY_PATH** environment variable can be set
+002040  *><+   to find them.
+002041  *><*
+002042  *><*   ::
+002043  *><*
+002044  *><*     export COB_LIBRARY_PATH=/path/to/library
+002045  *><*
+002046
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0051
+
+LINE    .....................................................SOURCE.....................................................
+
+002047  >>page "Example/Test Programs"
+002048
+002049  *><* ------------------------
+002050  *><* 8. Example/Test Programs
+002051  *><* ------------------------
+002052  *><*
+002053  *><*   **Test-1.cob** Open a new SQLite3 Database; create a Table with an *Integer*,
+002054  *><+    *Real (IEEE Floating Point)* and *Text* column; load 4 entries into the Table;
+002055  *><+    display all entries from the Table; and close the Database.
+002056  *><*
+002057  *><*   .. include:: Test-1.cob
+002058  *><*      :code: cobolfree
+002059  *><*
+002060  *><*   **Test-2.cob** is a copy of **Test-1.cob** that passes alphanumeric variables
+002061  *><+    to the functions instead of quoted strings.
+002062  *><*
+002063  *><*   .. include:: Test-2.cob
+002064  *><*      :code: cobolfree
+002065  *><*
+002066  *><*   **Test-3.cob** is a copy of **Test-1.cob** that demonstrates Reusing Compiled
+002067  *><+    Statements. It calls the DBCOMPILE, DBBIND, DBEXECUTE and DBRELEASE functions,
+002068  *><+    instead of DBSQL, to load the 4 entries into the Table.
+002069  *><*
+002070  *><*   .. include:: Test-3.cob
+002071  *><*      :code: cobolfree
+002072  *><*
+002073
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0052
+
+LINE    .....................................................SOURCE.....................................................
+
+002074  >>page "Modification History"
+002075
+002076  *><* -----------------------
+002077  *><* 9. Modification History
+002078  *><* -----------------------
+002079  *><*
+002080  *><*   .. include:: ChangeLog
+002081  *><*
+002082
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0053
+
+LINE    .....................................................SOURCE.....................................................
+
+002083  >>page "Planned Enhancements"
+002084
+002085  *><* ------------------------
+002086  *><* 10. Planned Enhancements
+002087  *><* ------------------------
+002088  *><*
+002089  *><*   .. include:: ToDo
+002090  *><*
+002091
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0054
+
+LINE    .....................................................SOURCE.....................................................
+
+002092  >>page "End of User Guide and Source Code"
+002093
+002094  *><*
+002095  *><* .. footer:: End of CobolSQLite3 User Guide
+002096  *><*
+002097  *> End of source code.
+002098  *> *****************************************************************************
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0055
+
+NAME                           DEFINED                                    REFERENCES
+
+PROGRAM CobolSQLite3
+
+runtime-options                236     *255    *256     258    *260                                            x4
+help-message                   237      264                                                                    x1
+library-version                238      267                                                                    x1
+repository-module              239      270                                                                    x1
+copylibrary                    240      273                                                                    x1
+sqlite3-library-version        242     *312     318                                                            x2
+slv-major                      244    not referenced
+slv-minor                      246      319                                                                    x1
+sqlite3-temporary-pointer      249      309     312                                                            x2
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0056
+
+LABEL                          DEFINED                                    REFERENCES
+
+PROGRAM CobolSQLite3
+
+E CobolSQLite3                 251
+P CobolSQLite3-mainline        253    not referenced
+P display-help-message         288      265     282                                                            x2
+P display-library-version      304      268                                                                    x1
+P generate-repository-module   329      271                                                                    x1
+P generate-copylibrary-module  349      274                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0057
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_libversion           EXTERN   308                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0058
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBSTATUS
+
+CobolSQLite3-Database-Status   454      464                                                                    x1
+
+db-status                      458      460    *464                                                            x2
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0059
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBSTATUS
+
+E DBSTATUS                     460
+P dbstatus-mainline            462    not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0060
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBOPEN
+
+CobolSQLite3-Database-Status   517     *545    *548    *555    *567                                            x4
+sqlite3-status                 519     *545     563     566     567                                            x4
+FILLER                         521    referenced by child
+is-an-sqlite3-database         522     *602    *608                                                            x2
+not-an-sqlite3-database        523      554    *576                                                            x2
+file-handle                    527      582     592     612                                                    x3
+offset                         528     *589     593                                                            x2
+nbytes                         529     *590     594                                                            x2
+read-buffer                    530      596     601                                                            x2
+
+db-name                        534     *540     561     578                                                    x3
+db-object                      536      541                                                                    x1
+db-object-ptr                  537      562                                                                    x1
+database-is-closed             538      547                                                                    x1
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0061
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBOPEN
+
+E DBOPEN                       540
+P dbopen-mainline              543    not referenced
+P check-if-sqlite-database     574      552                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0062
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_open                 EXTERN   561                                                                    x1
+L CBL_OPEN_FILE                SYSTEM   578                                                                    x1
+L CBL_READ_FILE                SYSTEM   592                                                                    x1
+L CBL_CLOSE_FILE               SYSTEM   612                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0063
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBCLOSE
+
+CobolSQLite3-Database-Status   657     *676    *680    *697    *701                                            x4
+sqlite3-status                 659     *676     688     691     701                                            x4
+
+db-object                      663     *671                                                                    x1
+db-object-ptr                  664      687    *694                                                            x2
+database-is-closed             665      679     694                                                            x2
+db-status                      667      672    *677    *681    *698    *702                                    x5
+db-call-ok                     668      677                                                                    x1
+db-call-error                  669      681     698     702                                                    x3
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0064
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBCLOSE
+
+E DBCLOSE                      671
+P dbclose-mainline             674    not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0065
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_close                EXTERN   687                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0066
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBCOMPILE
+
+CobolSQLite3-Database-Status   757     *782    *785    *806                                                    x3
+sqlite3-status                 759     *782     801     804     806                                            x4
+sql-statement-wrk              761     *789     790     797                                                    x3
+sql-num-bytes                  763     *790     792     798                                                    x3
+
+db-object                      767     *777                                                                    x1
+db-object-ptr                  768      796                                                                    x1
+database-is-closed             769      784                                                                    x1
+sql-statement                  771     *777     789                                                            x2
+sql-object                     773      778                                                                    x1
+sql-object-ptr                 774      799                                                                    x1
+object-released                775    not referenced
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0067
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBCOMPILE
+
+E DBCOMPILE                    777
+P dbcompile-mainline           780    not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0068
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_prepare_v2           EXTERN   796                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0069
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBBIND
+
+CobolSQLite3-Database-Status   862     *889    *909    *912    *915                                            x4
+sqlite3-status                 864     *889     903     906     915                                            x4
+param-idx-wrk                  866     *892     899                                                            x2
+param-value-wrk                868     *893     894     900                                                    x3
+sql-num-bytes                  870     *894     901                                                            x2
+
+sql-object                     874     *884                                                                    x1
+sql-object-ptr                 875      898                                                                    x1
+object-released                876    not referenced
+param-idx                      878     *884     892                                                            x2
+param-value                    880     *884     893                                                            x2
+db-status                      882      885    *889    *909    *912    *915                                    x5
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0070
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBBIND
+
+E DBBIND                       884
+P dbbind-mainline              887    not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0071
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_bind_text            EXTERN   898                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0072
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBEXECUTE
+
+CobolSQLite3-Database-Status   959     *976    *987    *990                                                    x3
+sqlite3-status                 961     *976     981     984     990                                            x4
+
+sql-object                     965     *971                                                                    x1
+sql-object-ptr                 966      980                                                                    x1
+object-released                967    not referenced
+db-status                      969      972    *976    *987    *990                                            x4
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0073
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBEXECUTE
+
+E DBEXECUTE                    971
+P dbexecute-mainline           974    not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0074
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_step                 EXTERN   980                                                                    x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0075
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBRELEASE
+
+CobolSQLite3-Database-Status   1040    *1057   *1072                                                           x2
+sqlite3-status                 1042    *1057    1062    1065    1072                                           x4
+
+sql-object                     1046    *1052                                                                   x1
+sql-object-ptr                 1047     1061   *1068                                                           x2
+object-released                1048     1068                                                                   x1
+db-status                      1050     1053   *1057   *1072                                                   x3
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0076
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBRELEASE
+
+E DBRELEASE                    1052
+P dbrelease-mainline           1055   not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0077
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_finalize             EXTERN   1061                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0078
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBRESET
+
+CobolSQLite3-Database-Status   1122    *1139   *1149                                                           x2
+sqlite3-status                 1124    *1139    1144    1147    1149                                           x4
+
+sql-object                     1128    *1134                                                                   x1
+sql-object-ptr                 1129     1143                                                                   x1
+object-released                1130   not referenced
+db-status                      1132     1135   *1139   *1149                                                   x3
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0079
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBRESET
+
+E DBRESET                      1134
+P dbreset-mainline             1137   not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0080
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_reset                EXTERN   1143                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0081
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBSQL
+
+CobolSQLite3-Database-Status   1200    *1227   *1230   *1251   *1264   *1268   *1271   *1274   *1292           x8
+sqlite3-status                 1202    *1227    1246    1249    1251    1258    1263    1267    1270    1274    1282
+                                        1285    1292                                                           x12
+sql-object                     1204   referenced by child
+sql-object-ptr                 1205     1244    1257    1281   *1288                                           x4
+object-released                1206     1288                                                                   x1
+sql-statement-wrk              1208    *1234    1235    1242                                                   x3
+sql-num-bytes                  1210    *1235    1237    1243                                                   x3
+
+db-object                      1214    *1222                                                                   x1
+db-object-ptr                  1215     1241                                                                   x1
+database-is-closed             1216     1229                                                                   x1
+sql-statement                  1218    *1222    1234                                                           x2
+db-status                      1220     1223   *1227   *1230   *1251   *1264   *1268   *1271   *1274   *1292   x9
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0082
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBSQL
+
+E DBSQL                        1222
+P dbsql-mainline               1225   not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0083
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_prepare_v2           EXTERN   1241                                                                   x1
+L sqlite3_step                 EXTERN   1257                                                                   x1
+L sqlite3_finalize             EXTERN   1281                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0084
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBGET
+
+CobolSQLite3-Database-Status   1372    *1405   *1410   *1447   *1465   *1483   *1493   *1498                   x7
+sqlite3-status                 1374    *1405                                                                   x1
+sqlite3-datatype               1376     1441    1444                                                           x2
+sqlite3-column-count           1378     1409    1419    1431                                                   x3
+sqlite3-temporary-pointer      1380     1457    1461    1475    1479                                           x4
+column-number                  1382     1418    1419    1440    1456    1474                                   x5
+row-buffer-idx                 1384    *1415    1463    1481    1491    1505                                   x5
+
+sql-object                     1388    *1400                                                                   x1
+sql-object-ptr                 1389     1430    1439    1455    1473                                           x4
+object-released                1390   not referenced
+delims                         1392    *1400                                                                   x1
+field-delimiter                1393     1462    1480    1490                                                   x3
+row-delimiter                  1394     1505                                                                   x1
+row-buffer                     1396    *1400   *1414    1463    1481    1491   *1505                           x6
+db-status                      1398     1401   *1405   *1410                                                   x3
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0085
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBGET
+
+E DBGET                        1400
+P dbget-mainline               1403   not referenced
+P get-column-count             1426     1407                                                                   x1
+P get-column-data              1435     1417                                                                   x1
+P replace-last-field-delimiter 1503     1421                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0086
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_column_count         EXTERN   1430                                                                   x1
+L sqlite3_column_type          EXTERN   1439                                                                   x1
+L sqlite3_column_text          EXTERN   1455                                                                   x1
+L sqlite3_column_blob          EXTERN   1473                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0087
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBINFO
+
+CobolSQLite3-Database-Status   1565    *1588   *1615   *1620                                                   x3
+sqlite3-temporary-pointer      1567     1608    1612                                                           x2
+
+dbinfo-mode                    1571    *1583                                                                   x1
+dbinfo-changed-rows            1572     1593                                                                   x1
+dbinfo-expand-sql              1573     1603                                                                   x1
+db-object                      1575    *1583                                                                   x1
+db-object-ptr                  1576     1599    1607                                                           x2
+dbinfo-buffer                  1578     1584   *1589    1613                                                   x3
+dbinfo-rows-changed            1581    *1595    1600                                                           x2
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0088
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBINFO
+
+E DBINFO                       1583
+P dbinfo-mainline              1586   not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0089
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_changes              EXTERN   1599                                                                   x1
+L sqlite3_expanded_sql         EXTERN   1607                                                                   x1
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0090
+
+NAME                           DEFINED                                    REFERENCES
+
+FUNCTION DBERRMSG
+
+CobolSQLite3-Database-Status   1677     1713                                                                   x1
+db-status                      1679    *1713    1798                                                           x2
+call-successful                1680     1717                                                                   x1
+database-already-open          1681     1721                                                                   x1
+database-open-failed           1682     1725                                                                   x1
+database-not-open              1683     1729                                                                   x1
+unreleased-sql-objects-exist   1684     1733                                                                   x1
+sql-compile-failed             1685     1737                                                                   x1
+database-lock-failed           1686     1741                                                                   x1
+sql-object-not-released        1687     1745                                                                   x1
+sql-object-not-reset           1688     1749                                                                   x1
+invalid-bind-index             1689     1753                                                                   x1
+bind-value-to-big              1690     1757                                                                   x1
+datatype-unknown-unsupported   1691     1761                                                                   x1
+datatype-undefined             1692     1765                                                                   x1
+invalid-dbinfo-mode            1693     1770                                                                   x1
+not-an-sqlite-database         1694     1774                                                                   x1
+no-data-returned               1695     1778                                                                   x1
+row-buffer-overflow            1696     1782                                                                   x1
+dbinfo-buffer-overflow         1697     1786                                                                   x1
+display-sqlite3-status         1699     1804                                                                   x1
+sqlite3-error-message          1701   not referenced
+sqlite3-temporary-pointer      1703     1799    1806                                                           x2
+
+error-message                  1707     1709   *1719   *1723   *1727   *1731   *1735   *1739   *1743   *1747   *1751
+                                       *1755   *1759   *1763   *1767   *1772   *1776   *1780   *1784   *1788    1807
+                                                                                                               x20
+
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0091
+
+LABEL                          DEFINED                                    REFERENCES
+
+FUNCTION DBERRMSG
+
+E DBERRMSG                     1709
+P dberrmsg-mainline            1711   not referenced
+GnuCOBOL 3.1.2.0        CobolSQLite3.cob                                              Wed Feb 17 16:59:01 2021  Page 0092
+
+FUNCTION                       TYPE                                       REFERENCES
+
+L sqlite3_errstr               EXTERN   1798                                                                   x1
+
+0 warnings in compilation group
+0 errors in compilation group
